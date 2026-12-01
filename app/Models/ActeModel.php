@@ -10,7 +10,7 @@ class ActeModel extends Model
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
 
-    protected $allowedFields = ['id', 'id_source_acte','id_notaire','id_type_acte','id_releveur','id_paroisse_signature','id_reference_autre_acte','date','date_rep','date_enregistrement','date_rep_enregistrement','cote','resume','transcription','url','date_creation','date_modification','commentaires'];
+    protected $allowedFields = ['id', 'id_source_acte','id_notaire','id_type_acte','id_releveur','id_paroisse_signature','id_reference_autre_acte','date','date_rep','date_enregistrement','date_rep_enregistrement','id_paroisse_enregistrement','cote','resume','transcription','url','date_creation','date_modification','commentaires'];
 
     /**
      * @param false|string $slug
