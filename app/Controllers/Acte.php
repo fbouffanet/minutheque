@@ -55,7 +55,7 @@ class Acte extends BaseController
             13=>'An XIII',                    
             14=>'An XIV'                      
             );
-        $gst_rep_textes = 'E:\Documents\Genealogie\GeneaPHP5\Actes';
+        $gst_rep_textes = 'S:\Documents\Genealogie\GeneaPHP5\Actes';
         $ancienne_bd = \Config\Database::connect('ancien_genea');       
         $query   = $ancienne_bd->query('select idf_acte,date,jour_rep,mois_rep,annee_rep,fete_rep,idf_type_acte,idf_notaire,date_enregistrement,jour_rep_enregistrement,mois_rep_enregistrement,annee_rep_enregistrement,fete_rep_enregistrement,idf_paroisse_enregistrement,cote,idf_paroisse_signature,commentaires,date_modification,idf_redacteur from actes');
         $results = $query->getResult();
@@ -126,30 +126,47 @@ class Acte extends BaseController
     {
         $nouvelle_bd = \Config\Database::connect();  
         $infos_acte=array();
-        //$model = model(ActeModel::class);
-        //$infos_acte = $model->find($id);
         $builder = $nouvelle_bd->table('acte');
-        $builder->select('*');
-        //$builder->select('type_acte.nom','date','notaire.nom','paroisse_notaire.nom','cote','p_signature.nom','transcription','date_enregistrement','p_enregistrement.nom','releveur.nom','date_modification');
-        //$builder->select('type_acte.nom','date','notaire.nom','paroisse_notaire.nom','cote','transcription','date_enregistrement','p_enregistrement.nom','releveur.nom','date_modification');
+        $builder->select('source_acte.nom as source,notaire.nom as nom_notaire,paroisse_notaire.nom as paroisse_notaire,releveur.nom as nom_releveur,releveur.prenom as prenom_releveur,type_acte.nom as type_acte,date,date_rep,cote,p_signature.nom as paroisse_signature,date_enregistrement,date_rep_enregistrement,p_enregistrement.nom as paroisse_enregistrement,commentaires,transcription,date_creation,date_modification');
         $builder->join('releveur', 'releveur.id = acte.id_releveur');
+        $builder->join('source_acte', 'source_acte.id = acte.id_source_acte');
         $builder->join('type_acte', 'type_acte.id = acte.id_type_acte',);
         $builder->join('source_acte sa', 'sa.id = acte.id_source_acte');
         $builder->join('paroisse p_enregistrement', 'p_enregistrement.id = acte.id_paroisse_enregistrement','left');
         $builder->join('paroisse p_signature', 'p_signature.id = acte.id_paroisse_signature','left');
         $builder->join('notaire', 'notaire.id = acte.id_notaire');
         $builder->join('paroisse paroisse_notaire', 'paroisse_notaire.id = notaire.id_paroisse');
-       
-       
-        
         $builder->where('acte.id =', $id);
-        $query_acte = $builder->get();
-        //$query_acte = $builder->getWhere(['id' => $id], 1, 0);
-        
+        $query_acte = $builder->get();    
         $infos_acte = $query_acte->getResult();
+
+        $infos_personnes=array();  
+        $builder = $nouvelle_bd->table('personne');
+        $builder->select('personne.id,personne.sexe,personne.nom as nom,personne.prenom as prenom,personne.surnom as surnom,type_comparution.nom as type_presence,profession.nom as profession,paroisse_origine.nom as origine,paroisse_residence.nom as residence,personne.commentaires,personne.decede');
+        $builder->join('type_comparution', 'type_comparution.id = personne.id_type_comparution');
+        $builder->join('profession', 'profession.id = personne.id_profession','left');
+        $builder->join('paroisse paroisse_origine', 'paroisse_origine.id = personne.id_paroisse_origine','left');
+        $builder->join('paroisse paroisse_residence', 'paroisse_residence.id = personne.id_paroisse_residence','left');
+        $builder->join('relation_parente rp', 'personne.id = rp.id ','left');
         $nouvelle_bd->close();
         $data = [
-            'infos_acte' => $infos_acte,
+            'source'=> $infos_acte[0]->source,
+            'nom_notaire'=> $infos_acte[0]->nom_notaire,
+            'paroisse_notaire'=> $infos_acte[0]->paroisse_notaire,
+            'nom_releveur'=> $infos_acte[0]->nom_releveur,
+            'prenom_releveur'=> $infos_acte[0]->prenom_releveur,
+            'type_acte'=> $infos_acte[0]->type_acte,
+            'date'=> $infos_acte[0]->date,
+            'date_rep'=> $infos_acte[0]->date_rep,
+            'cote'=> $infos_acte[0]->cote,
+            'paroisse_signature'=> $infos_acte[0]->paroisse_signature,
+            'date_enregistrement'=> $infos_acte[0]->date,
+            'date_rep_enregistrement'=> $infos_acte[0]->date_rep_enregistrement,
+            'paroisse_enregistrement'=> $infos_acte[0]->paroisse_enregistrement,
+            'date_creation'=> $infos_acte[0]->date_creation,
+            'date_modification'=> $infos_acte[0]->date_modification,
+            'commentaires'=> $infos_acte[0]->commentaires,
+            'transcription'=> $infos_acte[0]->transcription,
         ];
         return view('Acte/affiche',$data);
     }
