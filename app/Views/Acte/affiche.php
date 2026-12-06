@@ -1,6 +1,6 @@
 <?php if (!empty($liste_personnes)): ?>
 <table border=1 >
-<?php foreach ($liste_personnes as $personne): ?> 
+<?php foreach ($liste_personnes as $id_personne => $personne): ?> 
 <?php if (!array_key_exists($personne->id,$personnes_a_masquer)): ?>      
 <tr>
 <td><?= esc($personne->sexe) ?></td> 

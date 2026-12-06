@@ -207,6 +207,11 @@ class Acte extends BaseController
         print_r($personnes_a_masquer);
         print("</pre>");
         $nouvelle_bd->close();
+        $liste_indexee_personnes=array();
+        foreach ($liste_personnes as $personne)
+        {
+            $liste_indexee_personnes[$personne->id]=$personne;
+        }
         $data = [
             'source'=> $infos_acte->source,
             'nom_notaire'=> $infos_acte->nom_notaire,
@@ -225,7 +230,7 @@ class Acte extends BaseController
             'date_modification'=> $infos_acte->date_modification,
             'commentaires'=> $infos_acte->commentaires,
             'transcription'=> $infos_acte->transcription,
-            'liste_personnes'=> $liste_personnes,
+            'liste_personnes'=> $liste_indexee_personnes,
             'parente_personnes' => $parente_personnes,
             'personnes_a_masquer' => $personnes_a_masquer
         ];
