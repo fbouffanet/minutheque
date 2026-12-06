@@ -1,3 +1,25 @@
+<?php if (!empty($liste_personnes)): ?>
+<table border=1 >
+<?php foreach ($liste_personnes as $personne): ?> 
+<?php if (!array_key_exists($personne->id,$personnes_a_masquer)): ?>      
+<tr>
+<td><?= esc($personne->sexe) ?></td> 
+<td><?= esc($personne->nom) ?></td>    
+<td><?= esc($personne->prenom) ?></td> 
+<td><?= esc($personne->type_presence) ?></td> 
+<?php if (array_key_exists($personne->id,$parente_personnes)): ?>
+<?php list($id_pere,$id_mere,$id_ancien_conjoint)=$parente_personnes[$personne->id]; 
+    //if (array_key_exists($id_pere,))
+?>    
+<td>Parents à afficher <?= $id_pere?> <?= $id_mere?> <?= $id_ancien_conjoint?></td>     
+<?php endif ?>    
+<td><?= esc($personne->parente) ?></td>
+<?php endif ?> 
+</tr>    
+<?php endforeach ?>
+</table>
+<?php endif ?>
+
 <?php if (!empty($source)): ?>
 
 <table border=1 > 

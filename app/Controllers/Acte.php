@@ -138,35 +138,96 @@ class Acte extends BaseController
         $builder->join('paroisse paroisse_notaire', 'paroisse_notaire.id = notaire.id_paroisse');
         $builder->where('acte.id =', $id);
         $query_acte = $builder->get();    
-        $infos_acte = $query_acte->getResult();
+        $infos_acte = $query_acte->getRow();
 
         $infos_personnes=array();  
         $builder = $nouvelle_bd->table('personne');
-        $builder->select('personne.id,personne.sexe,personne.nom as nom,personne.prenom as prenom,personne.surnom as surnom,type_comparution.nom as type_presence,profession.nom as profession,paroisse_origine.nom as origine,paroisse_residence.nom as residence,personne.commentaires,personne.decede');
+        $builder->select('personne.id,personne.sexe,personne.nom as nom,personne.prenom as prenom,personne.surnom as surnom,type_comparution.nom as type_presence,profession.nom as profession,paroisse_origine.nom as origine,paroisse_residence.nom as residence,personne.commentaires,personne.decede, tp.nom as parente,rp.id_parent as id_parent,rp.id_type_parente');
         $builder->join('type_comparution', 'type_comparution.id = personne.id_type_comparution');
         $builder->join('profession', 'profession.id = personne.id_profession','left');
         $builder->join('paroisse paroisse_origine', 'paroisse_origine.id = personne.id_paroisse_origine','left');
         $builder->join('paroisse paroisse_residence', 'paroisse_residence.id = personne.id_paroisse_residence','left');
-        $builder->join('relation_parente rp', 'personne.id = rp.id ','left');
+        $builder->join('relation_parente rp', 'personne.id = rp.id_personne ','left');
+        $builder->join('type_parente tp', 'rp.id_type_parente =tp.id','left');
+        $builder->where('id_acte =', $id);
+        $query_personne=$builder->get();
+        $liste_personnes = $query_personne->getResult();
+        print("<pre>");
+        print_r($liste_personnes);
+        print("</pre>");
+        $parente_personnes =array();
+        $personnes_a_masquer=array();
+        foreach ($liste_personnes as $personne)
+        {
+            if ($personne->id_type_parente==3)
+            {
+                //  père  
+                if (array_key_exists($personne->id_parent,$parente_personnes))
+                {
+                    list($id_pere,$id_mere,$id_ancient_conjoint)=$parente_personnes[$personne->id_parent];
+                    $parente_personnes[$personne->id_parent]=array($personne->id,$id_mere,$id_ancient_conjoint);
+                } 
+                else
+                {
+                     $parente_personnes[$personne->id_parent]=array($personne->id,null,null);
+                }
+                $personnes_a_masquer[]=$personne->id;
+            }
+            else if ($personne->id_type_parente==4)
+            {
+                //  mère  
+                if (array_key_exists($personne->id_parent,$parente_personnes))
+                {
+                    list($id_pere,$id_mere,$id_ancient_conjoint)=$parente_personnes[$personne->id_parent];
+                    $parente_personnes[$personne->id_parent]=array($id_pere,$personne->id,$id_ancient_conjoint);
+                } 
+                else
+                {
+                     $parente_personnes[$personne->id_parent]=array(null,$personne->id,null);
+                }
+                $personnes_a_masquer[]=$personne->id;
+            }
+            else if ($personne->id_type_parente==2)
+            {
+                //  ancient conjoint  
+                if (array_key_exists($personne->id_parent,$parente_personnes))
+                {
+                    list($id_pere,$id_mere,$id_ancient_conjoint)=$parente_personnes[$personne->id_parent];
+                    $parente_personnes[$personne->id_parent]=array($id_pere,$id_mere,$personne->id);
+                } 
+                else
+                {
+                    $parente_personnes[$personne->id_parent]=array(null,null,$personne->id);
+                }
+                $personnes_a_masquer[]=$personne->id;
+            }
+        }
+        print("<pre>");
+        print_r($parente_personnes);
+        print_r($personnes_a_masquer);
+        print("</pre>");
         $nouvelle_bd->close();
         $data = [
-            'source'=> $infos_acte[0]->source,
-            'nom_notaire'=> $infos_acte[0]->nom_notaire,
-            'paroisse_notaire'=> $infos_acte[0]->paroisse_notaire,
-            'nom_releveur'=> $infos_acte[0]->nom_releveur,
-            'prenom_releveur'=> $infos_acte[0]->prenom_releveur,
-            'type_acte'=> $infos_acte[0]->type_acte,
-            'date'=> $infos_acte[0]->date,
-            'date_rep'=> $infos_acte[0]->date_rep,
-            'cote'=> $infos_acte[0]->cote,
-            'paroisse_signature'=> $infos_acte[0]->paroisse_signature,
-            'date_enregistrement'=> $infos_acte[0]->date,
-            'date_rep_enregistrement'=> $infos_acte[0]->date_rep_enregistrement,
-            'paroisse_enregistrement'=> $infos_acte[0]->paroisse_enregistrement,
-            'date_creation'=> $infos_acte[0]->date_creation,
-            'date_modification'=> $infos_acte[0]->date_modification,
-            'commentaires'=> $infos_acte[0]->commentaires,
-            'transcription'=> $infos_acte[0]->transcription,
+            'source'=> $infos_acte->source,
+            'nom_notaire'=> $infos_acte->nom_notaire,
+            'paroisse_notaire'=> $infos_acte->paroisse_notaire,
+            'nom_releveur'=> $infos_acte->nom_releveur,
+            'prenom_releveur'=> $infos_acte->prenom_releveur,
+            'type_acte'=> $infos_acte->type_acte,
+            'date'=> $infos_acte->date,
+            'date_rep'=> $infos_acte->date_rep,
+            'cote'=> $infos_acte->cote,
+            'paroisse_signature'=> $infos_acte->paroisse_signature,
+            'date_enregistrement'=> $infos_acte->date,
+            'date_rep_enregistrement'=> $infos_acte->date_rep_enregistrement,
+            'paroisse_enregistrement'=> $infos_acte->paroisse_enregistrement,
+            'date_creation'=> $infos_acte->date_creation,
+            'date_modification'=> $infos_acte->date_modification,
+            'commentaires'=> $infos_acte->commentaires,
+            'transcription'=> $infos_acte->transcription,
+            'liste_personnes'=> $liste_personnes,
+            'parente_personnes' => $parente_personnes,
+            'personnes_a_masquer' => $personnes_a_masquer
         ];
         return view('Acte/affiche',$data);
     }
