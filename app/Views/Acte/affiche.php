@@ -36,7 +36,7 @@ if (array_key_exists($id_personne,$liste_personnes)):
     {
         
         if ($id_pere!=null && $id_mere!=null)
-            $st_parents= $st_pere."et de".$st_mere;
+            $st_parents= $st_pere."et de ".$st_mere;
         else if ($id_pere!=null)
             $st_parents= $st_pere;
         else if ($id_mere!=null)
