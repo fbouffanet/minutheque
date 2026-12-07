@@ -1,20 +1,55 @@
 <?php if (!empty($liste_personnes)): ?>
 <table border=1 >
-<?php foreach ($liste_personnes as $id_personne => $personne): ?> 
-<?php if (!array_key_exists($personne->id,$personnes_a_masquer)): ?>      
+<?php foreach ($personnes_principales as $id_personne => $a_parente): ?> 
+<?php list($id_pere,$id_mere,$id_ancien_conjoint,$id_conjoint)= $a_parente;
+if (array_key_exists($id_personne,$liste_personnes)):
+    $personne=$liste_personnes[$id_personne];  
+?>      
 <tr>
 <td><?= esc($personne->sexe) ?></td> 
 <td><?= esc($personne->nom) ?></td>    
 <td><?= esc($personne->prenom) ?></td> 
 <td><?= esc($personne->type_presence) ?></td> 
-<?php if (array_key_exists($personne->id,$parente_personnes)): ?>
-<?php list($id_pere,$id_mere,$id_ancien_conjoint)=$parente_personnes[$personne->id]; 
-    //if (array_key_exists($id_pere,))
-?>    
-<td>Parents à afficher <?= $id_pere?> <?= $id_mere?> <?= $id_ancien_conjoint?></td>     
-<?php endif ?>    
+<?php
+    if ($id_pere!=null and array_key_exists($id_pere,$liste_personnes))
+    {
+        $o_pere=$liste_personnes[$id_pere];
+        $st_pere= esc($o_pere->prenom).' '.esc($o_pere->nom);
+    }
+    if ($id_mere!=null and array_key_exists($id_mere,$liste_personnes))
+    {
+        $o_mere=$liste_personnes[$id_mere];
+        $st_mere= esc($o_mere->prenom).' '.esc($o_mere->nom);
+    }
+    if ($id_ancien_conjoint!=null and array_key_exists($id_ancien_conjoint,$liste_personnes))
+    {
+        $o_ancien_conjoint=$liste_personnes[$id_ancien_conjoint];
+        $st_ancien_conjoint= esc($o_ancien_conjoint->prenom).' '.esc($o_ancien_conjoint->nom);
+    }
+    if ($id_conjoint!=null and array_key_exists($id_conjoint,$liste_personnes))
+    {
+        $o_conjoint=$liste_personnes[$id_conjoint];
+        $st_conjoint= esc($o_conjoint->prenom).' '.esc($o_conjoint->nom);
+    }
+    $cmt_parente='';
+    if ($id_pere!=null || $id_mere!=null)
+    {
+        
+        if ($id_pere!=null && $id_mere!=null)
+            $st_parents= $st_pere."et de".$st_mere;
+        else if ($id_pere!=null)
+            $st_parents= $st_pere;
+        else if ($id_mere!=null)
+            $st_parents= $st_mere;
+        if ($personne->sexe=='M')
+            $cmt_parente.=" Fils de $st_parents";
+        else if ($personne->sexe=='F')
+            $cmt_parente.=" Fille de $st_parents";
+    }
+?>
+<td>Parents à afficher <?= $cmt_parente?></td>     
 <td><?= esc($personne->parente) ?></td>
-<?php endif ?> 
+<?php endif ?>    
 </tr>    
 <?php endforeach ?>
 </table>

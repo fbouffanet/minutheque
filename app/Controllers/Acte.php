@@ -155,56 +155,74 @@ class Acte extends BaseController
         print("<pre>");
         print_r($liste_personnes);
         print("</pre>");
-        $parente_personnes =array();
-        $personnes_a_masquer=array();
+        $a_personnes_principales =array();
         foreach ($liste_personnes as $personne)
-        {
-            if ($personne->id_type_parente==3)
+        {         
+            if ($personne->id_type_parente==1)
             {
-                //  père  
-                if (array_key_exists($personne->id_parent,$parente_personnes))
+                //  conjoint  
+                if (array_key_exists($personne->id_parent,$a_personnes_principales))
                 {
-                    list($id_pere,$id_mere,$id_ancient_conjoint)=$parente_personnes[$personne->id_parent];
-                    $parente_personnes[$personne->id_parent]=array($personne->id,$id_mere,$id_ancient_conjoint);
+                    list($id_pere,$id_mere,$id_ancient_conjoint,$id_conjoint)=$a_personnes_principales[$personne->id_parent];
+                    $a_personnes_principales[$personne->id_parent]=array($personne->id,$id_mere,$id_ancient_conjoint,$id_conjoint);
                 } 
                 else
                 {
-                     $parente_personnes[$personne->id_parent]=array($personne->id,null,null);
+                    $a_personnes_principales[$personne->id_parent]=array(null,null,null,$personne->id);
                 }
-                $personnes_a_masquer[]=$personne->id;
+                if (array_key_exists($personne->id,$a_personnes_principales))
+                    unset($a_personnes_principales[$personne->id]);
+            }
+            else if ($personne->id_type_parente==3)
+            {
+                //  père  
+                if (array_key_exists($personne->id_parent,$a_personnes_principales))
+                {
+                    list($id_pere,$id_mere,$id_ancient_conjoint,$id_conjoint)=$a_personnes_principales[$personne->id_parent];
+                    $a_personnes_principales[$personne->id_parent]=array($personne->id,$id_mere,$id_ancient_conjoint,$id_conjoint);
+                } 
+                else
+                {
+                     $a_personnes_principales[$personne->id_parent]=array($personne->id,null,null,null);
+                }
+                if (array_key_exists($personne->id,$a_personnes_principales))
+                    unset($a_personnes_principales[$personne->id]);
             }
             else if ($personne->id_type_parente==4)
             {
                 //  mère  
-                if (array_key_exists($personne->id_parent,$parente_personnes))
+                if (array_key_exists($personne->id_parent,$a_personnes_principales))
                 {
-                    list($id_pere,$id_mere,$id_ancient_conjoint)=$parente_personnes[$personne->id_parent];
-                    $parente_personnes[$personne->id_parent]=array($id_pere,$personne->id,$id_ancient_conjoint);
+                    list($id_pere,$id_mere,$id_ancient_conjoint,$id_conjoint)=$a_personnes_principales[$personne->id_parent];
+                    $a_personnes_principales[$personne->id_parent]=array($id_pere,$personne->id,$id_ancient_conjoint,$id_conjoint);
                 } 
                 else
                 {
-                     $parente_personnes[$personne->id_parent]=array(null,$personne->id,null);
+                     $a_personnes_principales[$personne->id_parent]=array(null,$personne->id,null,null);
                 }
-                $personnes_a_masquer[]=$personne->id;
+                if (array_key_exists($personne->id,$a_personnes_principales))
+                    unset($a_personnes_principales[$personne->id]);
             }
             else if ($personne->id_type_parente==2)
             {
                 //  ancient conjoint  
-                if (array_key_exists($personne->id_parent,$parente_personnes))
+                if (array_key_exists($personne->id_parent,$a_personnes_principales))
                 {
-                    list($id_pere,$id_mere,$id_ancient_conjoint)=$parente_personnes[$personne->id_parent];
-                    $parente_personnes[$personne->id_parent]=array($id_pere,$id_mere,$personne->id);
+                    list($id_pere,$id_mere,$id_ancient_conjoint,$id_conjoint)=$a_personnes_principales[$personne->id_parent];
+                    $a_personnes_principales[$personne->id_parent]=array($id_pere,$id_mere,$personne->id,$id_conjoint);
                 } 
                 else
                 {
-                    $parente_personnes[$personne->id_parent]=array(null,null,$personne->id);
+                    $a_personnes_principales[$personne->id_parent]=array(null,null,$personne->id,null);
                 }
-                $personnes_a_masquer[]=$personne->id;
+                if (array_key_exists($personne->id,$a_personnes_principales))
+                    unset($a_personnes_principales[$personne->id]);
             }
+            else
+                $a_personnes_principales[$personne->id]=array(null,null,null,null);
         }
         print("<pre>");
-        print_r($parente_personnes);
-        print_r($personnes_a_masquer);
+        print_r($a_personnes_principales);
         print("</pre>");
         $nouvelle_bd->close();
         $liste_indexee_personnes=array();
@@ -231,8 +249,7 @@ class Acte extends BaseController
             'commentaires'=> $infos_acte->commentaires,
             'transcription'=> $infos_acte->transcription,
             'liste_personnes'=> $liste_indexee_personnes,
-            'parente_personnes' => $parente_personnes,
-            'personnes_a_masquer' => $personnes_a_masquer
+            'personnes_principales' => $a_personnes_principales
         ];
         return view('Acte/affiche',$data);
     }
