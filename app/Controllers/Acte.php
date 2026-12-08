@@ -152,9 +152,6 @@ class Acte extends BaseController
         $builder->where('id_acte =', $id);
         $query_personne=$builder->get();
         $liste_personnes = $query_personne->getResult();
-        print("<pre>");
-        print_r($liste_personnes);
-        print("</pre>");
         $a_personnes_principales =array();
         foreach ($liste_personnes as $personne)
         {         
@@ -221,9 +218,6 @@ class Acte extends BaseController
             else
                 $a_personnes_principales[$personne->id]=array(null,null,null,null);
         }
-        print("<pre>");
-        print_r($a_personnes_principales);
-        print("</pre>");
         $nouvelle_bd->close();
         $liste_indexee_personnes=array();
         foreach ($liste_personnes as $personne)
