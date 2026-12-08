@@ -121,7 +121,6 @@ if (array_key_exists($id_personne,$liste_personnes)):
 <td><?= esc($personne->origine) ?></td>
 <td><?= esc($personne->residence) ?></td>
 <?php
-    //$builder->select('personne.id,personne.sexe,personne.nom as nom,personne.prenom as prenom,personne.surnom as surnom,type_comparution.nom as type_presence,profession.nom as profession,paroisse_origine.nom as origine,paroisse_residence.nom as residence,personne.commentaires,personne.decede, tp.nom as parente,rp.id_parent as id_parent,rp.id_type_parente');
     if ($id_pere!=null and array_key_exists($id_pere,$liste_personnes))
     {
         $o_pere=$liste_personnes[$id_pere];
@@ -198,7 +197,7 @@ if (array_key_exists($id_personne,$liste_personnes)):
         $st_cmt_parente .= esc($parent->prenom).' '.esc($parent->nom);
     }
 ?>
-<td><?= $st_cmt_parente?></td>     
+<td><?= esc($personne->commentaires) ?><br><?= $st_cmt_parente?></td>     
 <?php endif ?>    
 </tr>    
 <?php endforeach ?>
