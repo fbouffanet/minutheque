@@ -224,6 +224,14 @@ class Acte extends BaseController
         {
             $liste_indexee_personnes[$personne->id]=$personne;
         }
+        $builder = $nouvelle_bd->table('paroisses_acte');
+        $builder->select('paroisse.nom as paroisse');
+        $builder->join('paroisse', 'paroisses_acte.id_paroisse = paroisse.id','left');
+        $builder->where('paroisses_acte.id_acte =', $id);
+        $builder->orderBy('paroisse', 'ASC');
+        $builder->distinct();
+        $query_paroisses=$builder->get();
+        $liste_paroisses = $query_paroisses->getResult();
         $data = [
             'source'=> $infos_acte->source,
             'nom_notaire'=> $infos_acte->nom_notaire,
@@ -235,7 +243,7 @@ class Acte extends BaseController
             'date_rep'=> $infos_acte->date_rep,
             'cote'=> $infos_acte->cote,
             'paroisse_signature'=> $infos_acte->paroisse_signature,
-            'date_enregistrement'=> $infos_acte->date,
+            'date_enregistrement'=> $infos_acte->date_enregistrement,
             'date_rep_enregistrement'=> $infos_acte->date_rep_enregistrement,
             'paroisse_enregistrement'=> $infos_acte->paroisse_enregistrement,
             'date_creation'=> $infos_acte->date_creation,
@@ -243,7 +251,8 @@ class Acte extends BaseController
             'commentaires'=> $infos_acte->commentaires,
             'transcription'=> $infos_acte->transcription,
             'liste_personnes'=> $liste_indexee_personnes,
-            'personnes_principales' => $a_personnes_principales
+            'personnes_principales' => $a_personnes_principales,
+            'liste_paroisses'=>$liste_paroisses
         ];
         return view('Acte/affiche',$data);
     }

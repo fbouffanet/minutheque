@@ -1,10 +1,13 @@
 
-
+<link rel="stylesheet" href="<?= base_url('assets/bootstrap/css/bootstrap.min.css') ?>">
+<script src="<?= base_url('assets/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+<body>
+    <div class="container">
 <?php if (!empty($source)): ?>
 
-<table border=1 > 
+<table class="table">
 <tr>
-     <th>Source</th>            
+        <th>Source</th>
     <td>
     <?= esc($source) ?>
     </td>
@@ -94,7 +97,8 @@
     </td>
 </tr>
 <?php if (!empty($liste_personnes)): ?>
-<table border=1 >
+<table class="table" >
+<thead>    
 <tr>
 <th>Sexe</th>
 <th>Nom</th>
@@ -105,7 +109,9 @@
 <th>Paroisse d'origine</th>
 <th>Paroisse de résidence</th>
 <th>Commentaires</th>
-</tr>       
+</tr>
+</thead>
+</tbody>       
 <?php foreach ($personnes_principales as $id_personne => $a_parente): ?> 
 <?php list($id_pere,$id_mere,$id_ancien_conjoint,$id_conjoint)= $a_parente;
 if (array_key_exists($id_personne,$liste_personnes)):
@@ -201,9 +207,21 @@ if (array_key_exists($id_personne,$liste_personnes)):
 <?php endif ?>    
 </tr>    
 <?php endforeach ?>
+</tbody> 
 </table>
 <?php endif ?>
 </table>
+<?php if (!empty($liste_paroisses)): ?>
+<table class="table">
+<tr>
+<th>Paroisse</th>
+</tr>
+<?php foreach ($liste_paroisses as $paroisse): ?>
+<tr>
+<td><?= esc($paroisse->paroisse) ?></td>
+</tr>    
+<?php endforeach ?>
+<?php endif ?>    
 Transcription:
 <textarea cols=200 rows=100>
 
@@ -212,3 +230,5 @@ Transcription:
 <?php else: ?>
     Pas d'acte
 <?php endif ?>
+</div>
+</body>
