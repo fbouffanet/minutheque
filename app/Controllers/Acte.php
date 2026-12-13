@@ -127,7 +127,8 @@ class Acte extends BaseController
         $nouvelle_bd = \Config\Database::connect();  
         $infos_acte=array();
         $builder = $nouvelle_bd->table('acte');
-        $builder->select('source_acte.nom as source,notaire.nom as nom_notaire,paroisse_notaire.nom as paroisse_notaire,releveur.nom as nom_releveur,releveur.prenom as prenom_releveur,type_acte.nom as type_acte,DATE_FORMAT(date,"%e/%c/%Y") as date,DATE_FORMAT(date_rep,"%e/%c/%Y") as date_rep,cote,p_signature.nom as paroisse_signature,date_enregistrement,date_rep_enregistrement,p_enregistrement.nom as paroisse_enregistrement,commentaires,transcription,DATE_FORMAT(date_creation,"%e/%c/%Y") as date_creation,DATE_FORMAT(date_modification,"%e/%c/%Y") as date_modification');
+        //$builder->select('source_acte.nom as source,notaire.nom as nom_notaire,paroisse_notaire.nom as paroisse_notaire,releveur.nom as nom_releveur,releveur.prenom as prenom_releveur,type_acte.nom as type_acte,DATE_FORMAT(date,"%e/%c/%Y") as date,DATE_FORMAT(date_rep,"%e/%c/%Y") as date_rep,cote,p_signature.nom as paroisse_signature,date_enregistrement,date_rep_enregistrement,p_enregistrement.nom as paroisse_enregistrement,commentaires,transcription,DATE_FORMAT(date_creation,"%e/%c/%Y") as date_creation,DATE_FORMAT(date_modification,"%e/%c/%Y") as date_modification');
+        $builder->select('source_acte.nom as source,notaire.nom as nom_notaire,paroisse_notaire.nom as paroisse_notaire,releveur.nom as nom_releveur,releveur.prenom as prenom_releveur,type_acte.nom as type_acte,date,date_rep,cote,p_signature.nom as paroisse_signature,date_enregistrement,date_rep_enregistrement,p_enregistrement.nom as paroisse_enregistrement,commentaires,transcription,date_creation,date_modification');
         $builder->join('releveur', 'releveur.id = acte.id_releveur');
         $builder->join('source_acte', 'source_acte.id = acte.id_source_acte');
         $builder->join('type_acte', 'type_acte.id = acte.id_type_acte',);
@@ -255,5 +256,30 @@ class Acte extends BaseController
             'liste_paroisses'=>$liste_paroisses
         ];
         return view('Acte/affiche',$data);
+    }
+
+    public function recherche(): string
+    {
+        $bd = \Config\Database::connect();
+        
+        $builder = $bd->table('type_comparution');
+        $builder->select('id,nom');
+        $builder->orderBy('nom', 'ASC');
+        $requete_type_comparution = $builder->get();    
+        $liste_types_comparution = $requete_type_comparution->getResult();
+        $requete_type_comparution->freeResult(); 
+        
+        $builder = $bd->table('paroisse');
+        $builder->select('id,nom');
+        $builder->orderBy('nom', 'ASC');
+        $requete_paroisse = $builder->get();    
+        $liste_paroisses = $requete_paroisse->getResult();
+        $requete_type_comparution->freeResult(); 
+
+        $data = [
+            'liste_types_comparution'=> $liste_types_comparution,
+            'liste_paroisses'=>$liste_paroisses
+        ];
+        return view('Acte/recherche',$data);
     }
 }

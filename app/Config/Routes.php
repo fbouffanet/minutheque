@@ -17,5 +17,6 @@ $routes->get('migre_acte', 'Acte::migrate');
 $routes->get('migre_personne', 'Personne::migrate');
 $routes->get('migre_paroisses_acte', 'ParoissesActe::migrate');
 $routes->get('affiche_acte/(:num)', 'Acte::affiche/$1');
+$routes->get('recherche_acte', 'Acte::recherche');
 
 service('auth')->routes($routes);
